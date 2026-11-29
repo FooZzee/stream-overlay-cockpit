@@ -12,6 +12,7 @@
   const { config, isPlaceholder, log, warn } = app;
 
   const activeMessageTimers = new Map();
+  const removingTimers = new Set();
   const sockets = [];
   const reconnectTimers = [];
   let msgSeq = 0;
@@ -36,11 +37,13 @@
 
     el.classList.remove('is-visible');
     el.classList.add('is-removing');
-    setTimeout(() => {
+    const rmTimer = setTimeout(() => {
+      removingTimers.delete(rmTimer);
       if (el.parentNode) {
         el.parentNode.removeChild(el);
       }
     }, 300);
+    removingTimers.add(rmTimer);
   }
 
   function removeOldestMessage(viewport) {
@@ -56,6 +59,7 @@
   }
 
   function pruneMessages(viewport) {
+    if (!viewport) return;
     const maxMessages = Math.max(5, Number(config.chat.maxMessages) || 30);
     while (viewport.children.length > maxMessages) {
       if (!removeOldestMessage(viewport)) break;
@@ -174,6 +178,7 @@
 
     requestAnimationFrame(() => {
       el.classList.add('is-visible');
+      pruneMessages(viewport);
     });
 
     const lifetimeMs = Number(config.chat.messageLifetimeMs) || 0;
@@ -516,9 +521,16 @@
     activeMessageTimers.clear();
   }
 
+  global.addEventListener('resize', () => {
+    const viewport = getViewport();
+    if (viewport) pruneMessages(viewport);
+  });
+
   global.addEventListener('pagehide', () => {
     activeMessageTimers.forEach((timerId) => clearTimeout(timerId));
     activeMessageTimers.clear();
+    removingTimers.forEach((timerId) => clearTimeout(timerId));
+    removingTimers.clear();
     reconnectTimers.forEach((timerId) => clearTimeout(timerId));
     reconnectTimers.length = 0;
     sockets.forEach((ws) => {
@@ -533,6 +545,7 @@
   app.chat = {
     push: pushMessage,
     clear: clearChat,
+    prune: () => pruneMessages(getViewport()),
     initConnections
   };
 })(window);

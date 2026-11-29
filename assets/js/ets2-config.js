@@ -9,7 +9,7 @@
   const DEFAULT_CONFIG = {
     lang: 'ru',
     debug: false,
-    version: 'v0.0.4',
+    version: 'v0.0.5',
     checkUpdates: true,
     githubRepo: 'FooZzee/stream-overlay-cockpit',
     githubUrl: 'https://github.com/FooZzee/stream-overlay-cockpit',
@@ -94,6 +94,7 @@
         staleAfterMs: 9000,
         offlineBackoffMaxMs: 15000,
         speedUnit: 'auto',      // 'auto' | 'ms' | 'kmh'
+        displayUnit: 'auto',    // 'auto' | 'kmh' | 'mph'
         navDistUnit: 'auto',    // 'auto' | 'm' | 'km'
         navTimeUnit: 'auto',    // 'auto' | 's' | 'min'
         cargoDmgUnit: 'auto',   // 'auto' | 'ratio' | 'percent'

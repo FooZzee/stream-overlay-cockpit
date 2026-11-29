@@ -3,7 +3,7 @@
   <h1>ETS2 / ATS Stream Overlay Cockpit</h1>
   <p><strong>60 FPS Zero-Blur Telemetry HUD &amp; Matte 3D Chat for Euro Truck Simulator 2 and American Truck Simulator</strong></p>
 
-  [![Release](https://img.shields.io/badge/Release-v0.0.4-00e5ff?style=flat)](https://github.com/FooZzee/stream-overlay-cockpit/releases/tag/v0.0.4)
+  [![Release](https://img.shields.io/badge/Release-v0.0.5-00e5ff?style=flat)](https://github.com/FooZzee/stream-overlay-cockpit/releases/tag/v0.0.5)
   [![Platform](https://img.shields.io/badge/Platform-Windows_x64-0078d4?style=flat)](https://www.microsoft.com/windows)
   [![SCS SDK](https://img.shields.io/badge/SCS_SDK-1.16-f59e0b?style=flat)](https://modding.scssoft.com/wiki/Documentation/Engine/SDK/Telemetry)
   [![OBS Studio](https://img.shields.io/badge/OBS_Studio-28%2B-5c5cf0?style=flat)](https://obsproject.com/)
@@ -21,7 +21,7 @@
     <a href="./README.en.md">README.en.md</a> ·
     <a href="./CHANGELOG.md">CHANGELOG</a> ·
     <a href="./commands.md">Commands &amp; API</a> ·
-    <a href="./RELEASE_NOTES_v0.0.4.md">Release v0.0.4</a>
+    <a href="./RELEASE_NOTES_v0.0.5.md">Release v0.0.5</a>
   </p>
 </div>
 
@@ -44,7 +44,7 @@
     <td width="50%" align="center" valign="top">
       <strong>Matte 3D Poll (<code>!0–!5</code>) / 3D-опросник</strong><br />
       <img src="./assets/previews/preview-poll-3d.png" alt="Matte 3D Game Rating Poll" width="100%" />
-      <p>Borderless <code>rgba(14, 16, 20, 0.70)</code> 3D-carousel face: captures votes before <code>hideCommands</code>, computes <code>1–5</code> rating excluding <code>!0</code>, and respects manual <code>gameTitle</code>.</p>
+      <p>Right-centered <code>300×450 px</code> borderless <code>rgba(14, 16, 20, 0.70)</code> 3D-carousel face: captures votes before <code>hideCommands</code>, computes <code>1–5</code> rating excluding <code>!0</code>, and respects manual <code>gameTitle</code>.</p>
     </td>
   </tr>
 </table>
@@ -87,30 +87,21 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 <a id="russian"></a>
 ## Русский · [Полная документация (README.ru.md)](./README.ru.md)
 
-<table>
-  <tr>
-    <td width="240" align="center" valign="middle">
-      <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer">
-        <img src="./assets/img/rTruckSim.png" alt="rTruckSim" width="220" />
-      </a>
-    </td>
-    <td valign="middle">
-      <p><strong>Stream Overlay Cockpit</strong> — автономный HUD для прямых трансляций ETS2 и ATS в OBS Studio (<code>1920×1080</code> и <code>2560×1440</code>) на стабильных <strong>60 FPS</strong> без <code>backdrop-filter: blur</code>. Автор вдохновился проектом <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer"><strong>rTruckSim</strong></a> и создал собственный независимый оверлей с матовым 3D-чатом и нативным десктопным пакетом.</p>
-      <ul>
-        <li><strong>Спецификация:</strong> Формат данных телеметрии основан на rTruckSim (https://rtrucksim.fr/) / Telemetry data format based on rTruckSim (https://rtrucksim.fr/).</li>
-        <li><strong>Совместимость:</strong> <code>overlayobs_foozzee_telemetry.dll</code> работает изолированно без конфликта с <code>rtrucksim_telemetry.dll</code>.</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <img src="./assets/img/Stream_Overlay_Cockpit_RU.jpg" alt="ETS2 / ATS Stream Overlay Cockpit — Баннер (RU)" width="600" />
+</div>
+
+<br />
+
+**Stream Overlay Cockpit** — автономный телеметрический HUD для прямых трансляций ETS2 и ATS в OBS Studio (`1920×1080` и `2560×1440`) на стабильных **60 FPS** без GPU-тяжёлого `backdrop-filter: blur`. Приборная панель использует плотный фон `#0B0F17`, а правая 3D-карусель чата (`300×450 px`, `right: 5px; top: 50%; transform: translateY(-50%)`) — матовые плашки `rgba(14, 16, 20, 0.70)` с автоматической очисткой DOM по высоте.
 
 ### Модули и возможности
 
 | Модуль | Инженерная реализация |
 | :--- | :--- |
-| **Приборная панель** | Спидометр `0–160` (`km/h` / `mph`), тахометр с зонами, передача КПП, пневмосистема, топливо, температуры ОЖ и масла, педали, угол руля, износ и живой ETA |
+| **Приборная панель** | Спидометр `0–160` (`km/h` / `mph`), тахометр с зонами, передача КПП, пневмосистема, топливо, температуры ОЖ и масла, педали, угол руля, износ, одометр и живой ETA |
 | **Рамка веб-камеры** | `4:3` (`325×244 px @ 1080p` \| `397×298 px @ 1440p`) и `16:9` (`384×216 px @ 1080p` \| `464×261 px @ 1440p`), таймер рейса, скругление `10px`, плотный фон `#0B0F17` |
-| **Матовый 3D-чат и опросник** | Плашки `rgba(14, 16, 20, 0.70)` без blur, очистка DOM по высоте слота, смайлы Twitch (`Array.from`) + **7TV/BTTV/FFZ**, бейджи **Twitch GQL**, цикл `5m Chat -> 1m Poll (!0–!5) -> 5m Chat -> 1m Socials` |
+| **Правый 3D-чат `300×450 px`** | Многострочные плашки `rgba(14, 16, 20, 0.70)` без blur (`flex: 0 0 auto`), очистка по высоте, смайлы Twitch (`Array.from`) + **7TV/BTTV/FFZ**, бейджи **Twitch GQL**, цикл `5m Chat -> 1m Poll (!0–!5) -> 5m Chat -> 1m Socials` |
 | **Алерты и установщик `RU / EN`** | Донаты/подписки/рейды с разлётом на частицы, WPF-мастер (`SizeToContent.Height`), запись языка в `config.js` и реестр, автоустановка DLL и безопасный `Uninstall.exe` |
 
 ### 7 команд чата
@@ -128,44 +119,48 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 ### Быстрый старт в OBS Studio
 
 > [!IMPORTANT]
-> В источнике «Браузер» **обязательно снимите галочку «Локальный файл»**, иначе OBS игнорирует URL-параметры (`?cam=16x9`, `?theme=ice`).
+> В источнике «Браузер» **обязательно снимите галочку «Локальный файл»**, иначе OBS игнорирует URL-параметры (`?cam=16x9`, `?theme=ice`, `?view=poll`).
 
-1. Запустите `Stream_Overlay_Cockpit_Setup_v0.0.4.exe`, выберите **Русский** и подтвердите пути к ETS2/ATS.
+1. Запустите `Stream_Overlay_Cockpit_Setup_v0.0.5.exe`, выберите **Русский** и подтвердите пути к ETS2/ATS.
 2. Откройте **`Overlay Configurator`** на Рабочем столе: укажите Twitch, DonationAlerts, `gameTitle` (`auto` или вручную), соцсети и кулдауны команд.
-3. В OBS Studio добавьте **«Браузер»**, снимите галочку **«Локальный файл»**, укажите `file:///C:/Stream_Overlay_Cockpit/ets2-desktop.html` (или `?cam=16x9`), `1920×1080`, `60 FPS`.
+3. В OBS Studio добавьте **«Браузер»**, снимите галочку **«Локальный файл»**, укажите `file:///C:/Stream_Overlay_Cockpit/ets2-desktop.html` (или `?cam=16x9`), `1920×1080`, `60 FPS` и снимите галочку «Отключать, когда источник не видим».
 4. Запустите **`Overlay Bridge`** перед стартом игры.
 
-**URL-параметры:** `?cam=4x3|16x9` · `?theme=amber|ice` · `?view=chat|poll|socials` · `?fast=1` · `?test=1` · `?demo=1` · `?lang=ru|en` · `?units=kmh|mph`
+**URL-параметры:** `?cam=4x3|16x9` · `?theme=amber|ice` · `?view=chat|poll|socials` · `?fast=1` · `?demo=1` · `?test=1` · `?lang=ru|en` · `?units=kmh|mph`
+
+### Вдохновение и совместимость
+
+<div align="center">
+  <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer">
+    <img src="./assets/img/rTruckSim.png" alt="rTruckSim" width="260" />
+  </a>
+</div>
+
+Автор вдохновился проектом [**rTruckSim**](https://rtrucksim.fr/) и решил создать свой автономный 60 FPS оверлей для стримов.
+
+- Формат телеметрических данных основан на rTruckSim (https://rtrucksim.fr/).
+- Плагин `overlayobs_foozzee_telemetry.dll` работает изолированно без конфликта с `rtrucksim_telemetry.dll`.
 
 ---
 
 <a id="english"></a>
 ## English · [Full Documentation (README.en.md)](./README.en.md)
 
-<table>
-  <tr>
-    <td width="240" align="center" valign="middle">
-      <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer">
-        <img src="./assets/img/rTruckSim.png" alt="rTruckSim" width="220" />
-      </a>
-    </td>
-    <td valign="middle">
-      <p><strong>Stream Overlay Cockpit</strong> is a standalone broadcast-grade HUD for ETS2 and ATS engineered to stay locked at <strong>60 FPS</strong> in OBS Studio (<code>1920×1080</code> and <code>2560×1440</code>) with zero <code>backdrop-filter: blur</code>. Inspired by <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer"><strong>rTruckSim</strong></a>, this project was built as a custom zero-blur 60 FPS overlay with a matte 3D chat carousel and native desktop suite.</p>
-      <ul>
-        <li><strong>Specification:</strong> Telemetry data format based on rTruckSim (https://rtrucksim.fr/).</li>
-        <li><strong>Isolation:</strong> <code>overlayobs_foozzee_telemetry.dll</code> runs in isolation without conflicting with <code>rtrucksim_telemetry.dll</code>.</li>
-      </ul>
-    </td>
-  </tr>
-</table>
+<div align="center">
+  <img src="./assets/img/Stream_Overlay_Cockpit_EN.jpg" alt="ETS2 / ATS Stream Overlay Cockpit — Banner (EN)" width="600" />
+</div>
+
+<br />
+
+**Stream Overlay Cockpit** is a standalone broadcast-grade HUD for ETS2 and ATS engineered to stay locked at **60 FPS** in OBS Studio (`1920×1080` and `2560×1440`) with zero `backdrop-filter: blur` passes. The lower cockpit renders on an opaque `#0B0F17` panel, while the right-centered 3D chat carousel (`300×450 px`, `right: 5px; top: 50%; transform: translateY(-50%)`) renders clean `rgba(14, 16, 20, 0.70)` matte pills with height-bounded DOM pruning.
 
 ### Subsystems & Capabilities
 
 | Subsystem | Implementation Details |
 | :--- | :--- |
-| **Cockpit Telemetry** | Speedometer `0–160` (`km/h` / `mph`), zone-colored tachometer, gear indicator, pneumatic air pressure, fuel, coolant/oil temps, pedals, steering angle, wear, and live ETA |
+| **Cockpit Telemetry** | Speedometer `0–160` (`km/h` / `mph`), zone-colored tachometer, gear indicator, pneumatic air pressure, fuel, coolant/oil temps, pedals, steering angle, wear, odometer, and live ETA |
 | **Webcam Frame** | `4:3` (`325×244 px @ 1080p` \| `397×298 px @ 1440p`) and `16:9` (`384×216 px @ 1080p` \| `464×261 px @ 1440p`), integrated trip clock, `10px` radius, opaque `#0B0F17` |
-| **Matte 3D Chat & Poll** | Borderless `rgba(14, 16, 20, 0.70)` pills with zero blur, height-aware DOM pruning, Twitch emotes (`Array.from`) + **7TV/BTTV/FFZ**, real **Twitch GQL** badges, `5m Chat -> 1m Poll (!0–!5) -> 5m Chat -> 1m Socials` |
+| **Right 3D Chat `300×450 px`** | Multi-line `rgba(14, 16, 20, 0.70)` matte pills (`flex: 0 0 auto`), height pruning, Twitch emotes (`Array.from`) + **7TV/BTTV/FFZ**, real **Twitch GQL** badges, `5m Chat -> 1m Poll (!0–!5) -> 5m Chat -> 1m Socials` |
 | **Alerts & Setup (`RU / EN`)** | Slide-out shatter alerts, auto-sized WPF wizard (`SizeToContent.Height`), `config.js` & registry persistence, auto DLL deployment, and safe `Uninstall.exe` |
 
 ### 7 Chat Commands
@@ -183,14 +178,27 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 ### Quick Start in OBS Studio
 
 > [!IMPORTANT]
-> Always **uncheck "Local file"** in OBS Browser Source properties — otherwise OBS ignores URL parameters (`?cam=16x9`, `?theme=ice`).
+> Always **uncheck "Local file"** in OBS Browser Source properties — otherwise OBS ignores URL parameters (`?cam=16x9`, `?theme=ice`, `?view=poll`).
 
-1. Run `Stream_Overlay_Cockpit_Setup_v0.0.4.exe`, select **English**, and verify ETS2/ATS paths.
+1. Run `Stream_Overlay_Cockpit_Setup_v0.0.5.exe`, select **English**, and verify ETS2/ATS paths.
 2. Open **`Overlay Configurator`** from your Desktop to configure Twitch, DonationAlerts, poll `gameTitle` (`auto` or custom), social links, and command cooldowns.
-3. In OBS Studio, add a **Browser Source**, **uncheck "Local file"**, set URL to `file:///C:/Stream_Overlay_Cockpit/ets2-desktop.html` (or `?cam=16x9`), `1920×1080`, `60 FPS`.
+3. In OBS Studio, add a **Browser Source**, **uncheck "Local file"**, set URL to `file:///C:/Stream_Overlay_Cockpit/ets2-desktop.html` (or `?cam=16x9`), `1920×1080`, `60 FPS`, and uncheck "Shutdown source when not visible".
 4. Launch **`Overlay Bridge`** before starting the simulator.
 
-**URL Parameters:** `?cam=4x3|16x9` · `?theme=amber|ice` · `?view=chat|poll|socials` · `?fast=1` · `?test=1` · `?demo=1` · `?lang=en|ru` · `?units=kmh|mph`
+**URL Parameters:** `?cam=4x3|16x9` · `?theme=amber|ice` · `?view=chat|poll|socials` · `?fast=1` · `?demo=1` · `?test=1` · `?lang=en|ru` · `?units=kmh|mph`
+
+### Inspiration & Attribution
+
+<div align="center">
+  <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer">
+    <img src="./assets/img/rTruckSim.png" alt="rTruckSim" width="260" />
+  </a>
+</div>
+
+Inspired by [**rTruckSim**](https://rtrucksim.fr/), this project was built by the author as a custom standalone 60 FPS broadcast HUD overlay.
+
+- Telemetry data format based on rTruckSim (https://rtrucksim.fr/).
+- `overlayobs_foozzee_telemetry.dll` runs in isolation without conflicting with `rtrucksim_telemetry.dll`.
 
 ---
 

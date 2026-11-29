@@ -19,14 +19,14 @@ using Microsoft.Win32;
 [assembly: AssemblyTitle("ETS2 / ATS Stream Overlay Cockpit Setup")]
 [assembly: AssemblyProduct("ETS2 / ATS Stream Overlay Cockpit")]
 [assembly: AssemblyCopyright("Copyright (c) 2026 FooZzee. All Rights Reserved.")]
-[assembly: AssemblyVersion("0.0.4.0")]
-[assembly: AssemblyFileVersion("0.0.4.0")]
+[assembly: AssemblyVersion("0.0.5.0")]
+[assembly: AssemblyFileVersion("0.0.5.0")]
 
 namespace StreamOverlayCockpit.Setup
 {
     public static class Program
     {
-        internal const string APP_VER = "0.0.4";
+        internal const string APP_VER = "0.0.5";
         internal const string UNINSTALL_REG_KEY = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\StreamOverlayCockpit";
         private const string SELF_TEST_REG_KEY = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\StreamOverlayCockpit_SelfTest";
 
@@ -856,13 +856,21 @@ namespace StreamOverlayCockpit.Setup
                 "build-and-install-plugin.bat", "Install-Overlay.bat", "Start-Overlay.bat", "start-telemetry.bat",
                 "Update-Overlay.bat", "Uninstall-Overlay.bat", "README.md", "README.en.md", "README.ru.md",
                 "CHANGELOG.md", "CHANGELOG.en.md", "CHANGELOG.ru.md", "commands.md", "commands.en.md",
-                "commands.ru.md", "RELEASE_NOTES_v0.0.4.md", "LICENSE", ".gitignore"
+                "commands.ru.md", "RELEASE_NOTES_v" + Program.APP_VER + ".md", "LICENSE", ".gitignore"
             };
             foreach (string f in overlayFiles)
             {
                 string fp = Path.Combine(installDir, f);
                 if (File.Exists(fp)) File.Delete(fp);
             }
+            try
+            {
+                foreach (string rn in Directory.GetFiles(installDir, "RELEASE_NOTES_v*.md"))
+                {
+                    File.Delete(rn);
+                }
+            }
+            catch { }
 
             if (removeConfig)
             {

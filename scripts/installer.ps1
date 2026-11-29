@@ -64,7 +64,7 @@ $SourceRoot = if (Test-Path (Join-Path $ScriptRoot 'ets2-desktop.html')) {
     (Get-Location).Path
 }
 $RedistDll  = Join-Path $SourceRoot 'redist\overlayobs_foozzee_telemetry.dll'
-$TARGET_VER = '0.0.4'
+$TARGET_VER = '0.0.5'
 
 # 5. Определение языка системы по умолчанию
 $DefaultLang = if ([System.Globalization.CultureInfo]::CurrentUICulture.TwoLetterISOLanguageName -eq 'ru') { 'ru' } else { 'en' }
@@ -1049,7 +1049,7 @@ $xaml = @"
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                         <TextBlock x:Name="txtHeaderTitle" Text="ETS2 / ATS STREAM OVERLAY COCKPIT" FontWeight="Bold" FontSize="15" Foreground="#f59e0b" VerticalAlignment="Center"/>
                         <Border Background="#2a1d08" BorderBrush="#f59e0b" BorderThickness="1" CornerRadius="6" Padding="6,1" Margin="10,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="txtBadgeVer" Text="v0.0.1" FontWeight="Bold" FontSize="11" Foreground="#fbbf24"/>
+                            <TextBlock x:Name="txtBadgeVer" Text="v0.0.5" FontWeight="Bold" FontSize="11" Foreground="#fbbf24"/>
                         </Border>
                     </StackPanel>
                     <TextBlock x:Name="txtHeaderSub" Text="2-Row Cockpit HUD • Native SCS SDK 1.16 Telemetry • © 2026 FooZzee (All Rights Reserved)" FontSize="11" Foreground="#94a3b8" Margin="0,2,0,0"/>
@@ -1984,13 +1984,14 @@ $btnBrowseAts.Add_Click({
 
 # Показать / скрыть токен DonationAlerts
 $btnToggleToken.Add_Click({
+    if (-not ($pwdDaToken -is [System.Windows.Controls.PasswordBox]) -or -not ($txtDaToken -is [System.Windows.Controls.TextBox])) { return }
     if ($pwdDaToken.Visibility -eq [System.Windows.Visibility]::Visible) {
-        $txtDaToken.Text = $pwdDaToken.Password
+        $txtDaToken.Text = [string]$pwdDaToken.Password
         $pwdDaToken.Visibility = [System.Windows.Visibility]::Collapsed
         $txtDaToken.Visibility = [System.Windows.Visibility]::Visible
         $btnToggleToken.Content = Get-Text 'BtnHideToken'
     } else {
-        $pwdDaToken.Password = $txtDaToken.Text
+        $pwdDaToken.Password = [string]$txtDaToken.Text
         $txtDaToken.Visibility = [System.Windows.Visibility]::Collapsed
         $pwdDaToken.Visibility = [System.Windows.Visibility]::Visible
         $btnToggleToken.Content = Get-Text 'BtnShowToken'

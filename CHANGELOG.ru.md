@@ -1,7 +1,17 @@
 # История версий — ETS2 / ATS Stream Overlay Cockpit
 
-> **ETS2 / ATS Stream Overlay Cockpit v0.0.4**  
+> **ETS2 / ATS Stream Overlay Cockpit v0.0.5**  
 > Официальный журнал релизов и хронология разработки автономного оверлея приборной панели для стримов Euro Truck Simulator 2 и American Truck Simulator.
+
+## [0.0.5] - 2026-11-29
+
+### Исправления, аудит и чистая сборка
+
+* **3D-карусель чата `300×450 px` (`ets2-chat-3d.css`, `ets2-chat-carousel.js`, `ets2-chat.js`):** виджет чата зафиксирован справа по вертикальному центру (`width: 300px; height: 450px; right: 5px; top: 50%; transform: translateY(-50%)`) с `perspective: 1000px`, многострочным переносом плашек (`flex: 0 0 auto`), циклом `5m -> 1m -> 5m -> 1m`, очисткой таймеров по `pagehide` и демо-генерацией сообщений/голосов `?demo=1`.
+* **Кнопка «Показать» и конфиг в WPF-конфигураторе (`scripts/configurator.ps1`):** устранено падение `.Password` на `$null` за счёт привязки через `$sender.Tag`; чтение и сохранение вложенных секций `config.js` переведены на баланс фигурных скобок и безопасное экранирование `$` и `'`.
+* **Аудит кода и единая версия `v0.0.5`:** обновлены версии в `ets2-telemetry.js`, `ets2-updater.js`, `ets2-config.js` (`displayUnit: 'auto'`), `ets2-desktop.html`, `config.example.js`, `installer.ps1`, `updater.ps1` и `InstallerApp.cs`.
+* **Очистка `.zip` и `.exe` (`scripts/build-release.ps1`):** из дистрибутивов убраны GitHub-баннеры, `rTruckSim.png`, тяжёлые скриншоты `assets/previews/`, `README*.md` и сборочные скрипты — оставлены только файлы, необходимые для работы оверлея.
+* **Документация уровня Principal Engineer:** обновлены `README.md`, `README.ru.md` и `README.en.md` с верхними баннерами, детальным описанием модулей и выделенным блоком `rTruckSim`.
 
 ## [0.0.4] - 2026-11-27
 

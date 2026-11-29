@@ -1,9 +1,15 @@
 <div align="center">
+  <img src="./assets/img/Stream_Overlay_Cockpit_RU.jpg" alt="ETS2 / ATS Stream Overlay Cockpit — Превью (RU)" width="600" />
+</div>
+
+<br />
+
+<div align="center">
   <img src="./assets/img/logo.png" alt="Логотип ETS2 / ATS Stream Overlay Cockpit" width="124" />
   <h1>ETS2 / ATS Stream Overlay Cockpit</h1>
   <p><strong>Телеметрический HUD-оверлей для Euro Truck Simulator 2 и American Truck Simulator (60 FPS без blur)</strong></p>
 
-  [![Версия](https://img.shields.io/badge/Версия-v0.0.4-00e5ff?style=flat)](https://github.com/FooZzee/stream-overlay-cockpit/releases/tag/v0.0.4)
+  [![Версия](https://img.shields.io/badge/Версия-v0.0.5-00e5ff?style=flat)](https://github.com/FooZzee/stream-overlay-cockpit/releases/tag/v0.0.5)
   [![Платформа](https://img.shields.io/badge/Платформа-Windows_x64-0078d4?style=flat)](https://www.microsoft.com/windows)
   [![SCS SDK](https://img.shields.io/badge/SCS_SDK-1.16-f59e0b?style=flat)](https://modding.scssoft.com/wiki/Documentation/Engine/SDK/Telemetry)
   [![OBS Studio](https://img.shields.io/badge/OBS_Studio-28%2B-5c5cf0?style=flat)](https://obsproject.com/)
@@ -19,30 +25,9 @@
     <a href="./README.en.md">English (README.en.md)</a> ·
     <a href="./CHANGELOG.ru.md">История изменений</a> ·
     <a href="./commands.ru.md">Команды и API</a> ·
-    <a href="./RELEASE_NOTES_v0.0.4.md">Релиз v0.0.4</a>
+    <a href="./RELEASE_NOTES_v0.0.5.md">Релиз v0.0.5</a>
   </p>
 </div>
-
----
-
-## Вдохновение и совместимость с rTruckSim
-
-<table>
-  <tr>
-    <td width="240" align="center" valign="middle">
-      <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer">
-        <img src="./assets/img/rTruckSim.png" alt="rTruckSim" width="220" />
-      </a>
-    </td>
-    <td valign="middle">
-      <p><strong>ETS2 / ATS Stream Overlay Cockpit</strong> — автономный телеметрический HUD для прямых трансляций на стабильных <strong>60 FPS</strong>. Автор вдохновился проектом <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer"><strong>rTruckSim</strong></a> и решил создать собственный независимый оверлей для стримов с матовым 3D-чатом, анимированными алертами и нативным десктопным пакетом.</p>
-      <ul>
-        <li><strong>Спецификация данных:</strong> Формат данных телеметрии основан на rTruckSim (https://rtrucksim.fr/) / Telemetry data format based on rTruckSim (https://rtrucksim.fr/).</li>
-        <li><strong>Изоляция плагина:</strong> <code>overlayobs_foozzee_telemetry.dll</code> использует собственный сегмент Shared Memory и работает полностью совместимо без конфликта с <code>rtrucksim_telemetry.dll</code>.</li>
-      </ul>
-    </td>
-  </tr>
-</table>
 
 ---
 
@@ -63,7 +48,7 @@
     <td width="50%" align="center" valign="top">
       <strong>Матовый 3D-опросник игры (<code>!0–!5</code>)</strong><br />
       <img src="./assets/previews/preview-poll-3d.png" alt="Матовый 3D-опросник игры" width="100%" />
-      <p>Три матовых блока <code>rgba(14, 16, 20, 0.70)</code> без обводок и теней: перехват голосов до <code>hideCommands</code>, расчёт среднего по <code>1–5</code> без искажения от <code>!0</code> и приоритет ручного <code>gameTitle</code>.</p>
+      <p>Правый блок <code>300×450 px</code> по центру экрана: три матовые плашки <code>rgba(14, 16, 20, 0.70)</code> без обводок и теней, перехват голосов до <code>hideCommands</code>, средний балл по <code>1–5</code> без искажения от <code>!0</code>.</p>
     </td>
   </tr>
 </table>
@@ -103,8 +88,8 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 
 В движке Chromium внутри OBS Studio фильтры размытия (`backdrop-filter: blur`) вызывают повторный проход композитинга экрана на каждом кадре, что при активном чате и телеметрии провоцирует микрофризы. В **Stream Overlay Cockpit** размытие исключено полностью:
 
-- **Плотные матовые поверхности:** приборная панель использует непрозрачный фон `#0B0F17`, а карточки чата и 3D-карусели — полупрозрачную матовую заливку `rgba(14, 16, 20, 0.70)` без размытия и тяжёлых теней.
-- **Контроль DOM-дерева:** чат динамически удаляет старые сообщения строго по реальной высоте слота, удерживая время рендера в пределах 60 FPS даже при высоком потоке сообщений.
+- **Плотные матовые поверхности:** приборная панель использует непрозрачный фон `#0B0F17`, а правая 3D-карусель (`300×450 px`) — матовые плашки `rgba(14, 16, 20, 0.70)` без размытия и тяжёлых теней.
+- **Контроль DOM-дерева:** чат динамически удаляет старые сообщения строго по реальной высоте слота `450 px`, удерживая время рендера в пределах 60 FPS даже при активном чате.
 - **Прямой канал данных:** `overlayobs_foozzee_telemetry.dll` транслирует память симулятора напрямую через локальный мост `127.0.0.1:30002` без промежуточных облачных сервисов.
 
 ---
@@ -121,10 +106,11 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 - **Точная геометрия:** `325×244 px` (`4:3`) и `384×216 px` (`16:9`) при разрешении сцены `1080p`; `397×298 px` (`4:3`) и `464×261 px` (`16:9`) при `1440p`.
 - **Детали:** мягкое скругление углов `10px`, встроенный таймер активного рейса и мгновенное переключение пропорций через URL-параметр (`?cam=16x9`) или консоль.
 
-### 3. Матовый 3D-чат, бесконечная карусель и опросник `!0–!5`
-- **Рендеринг чата:** поддержка нативных смайлов Twitch через точный разбор суррогатных пар (`Array.from`), интеграция **7TV / BTTV / FFZ** и реальные значки **Twitch GQL** с текстовым фолбэком.
-- **Бесконечная 3D-карусель:** плавный переворот по оси Y (`rotateY(180deg)`) со скрытием неактивной грани (`opacity: 0; pointer-events: none;`) по настраиваемому циклу: **`Чат 5 мин → Опросник !0–!5 1 мин → Чат 5 мин → Карточка соцсетей «Не забудь подписаться:» 1 мин`**.
-- **Умный опросник (`!0–!5`):** голоса перехватываются до фильтра `hideCommands`, оценка `!0` учитывается в шкале распределения, но не занижает среднее арифметическое по оценкам `1–5`. В заголовке опросника ручной `chat.gameTitle` имеет приоритет над `auto`-определением.
+### 3. Правый 3D-чат `300×450 px`, бесконечная карусель и опросник `!0–!5`
+- **Позиционирование и перенос строк:** контейнер зафиксирован справа по вертикальному центру (`position: fixed; width: 300px; height: 450px; right: 5px; top: 50%; transform: translateY(-50%)`) с многострочным переносом длинных сообщений (`flex: 0 0 auto; overflow-wrap: anywhere`).
+- **Рендеринг чата:** нативные смайлы Twitch (`Array.from` по Unicode code points), поддержка **7TV / BTTV / FFZ** и реальные значки **Twitch GQL** с текстовым фолбэком.
+- **Бесконечная 3D-карусель (`perspective: 1000px`, `rotateY(180deg)` ~`0.8s`):** плавный переворот со скрытием неактивной грани (`opacity: 0; pointer-events: none;`) по циклу: **`Чат 5 мин → Опросник «Оцените игру» 1 мин → Чат 5 мин → Карточка «Не забудь подписаться:» 1 мин`**.
+- **Умный опросник (`!0–!5`):** голоса перехватываются до фильтра `hideCommands`, оценка `!0` учитывается в шкале распределения, но не занижает среднее арифметическое по оценкам `1–5`. В заголовке ручной `chat.gameTitle` имеет приоритет над `auto`-определением.
 
 ### 4. Интерактивные команды Twitch-чата (7 команд)
 
@@ -149,10 +135,10 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 ## Пошаговая установка и настройка в OBS Studio
 
 > [!IMPORTANT]
-> При добавлении оверлея в OBS Studio **обязательно снимите галочку «Локальный файл» (Local file)** — иначе OBS отбросит URL-параметры (`?cam=16x9`, `?theme=ice`) и они не сработают.
+> При добавлении оверлея в OBS Studio **обязательно снимите галочку «Локальный файл» (Local file)** — иначе OBS отбросит URL-параметры (`?cam=16x9`, `?theme=ice`, `?view=poll`) и они не сработают.
 
 1. **Установка пакета:**
-   Запустите `Stream_Overlay_Cockpit_Setup_v0.0.4.exe`, выберите язык **Русский**, укажите целевую директорию (по умолчанию `C:\Stream_Overlay_Cockpit`) и подтвердите найденные пути к ETS2 / ATS для установки `overlayobs_foozzee_telemetry.dll`.
+   Запустите `Stream_Overlay_Cockpit_Setup_v0.0.5.exe`, выберите язык **Русский**, укажите целевую директорию (по умолчанию `C:\Stream_Overlay_Cockpit`) и подтвердите найденные пути к ETS2 / ATS для установки `overlayobs_foozzee_telemetry.dll`.
 2. **Конфигурация (`Overlay Configurator`):**
    Откройте ярлык **`Overlay Configurator`** на Рабочем столе (или `Configure-Overlay.bat`). Укажите канал Twitch, токен DonationAlerts, `gameTitle` (`auto` или название игры вручную), ссылки на соцсети и нужные кулдауны команд.
 3. **Добавление в OBS Studio:**
@@ -176,7 +162,7 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 | `?theme=amber` / `?theme=ice` | `ets2-desktop.html?theme=ice` | Переключение цветовой схемы подсветки приборки |
 | `?view=chat` / `?view=poll` / `?view=socials` | `ets2-desktop.html?view=poll` | Фиксация конкретной грани 3D-карусели без автопереворота |
 | `?fast=1` | `ets2-desktop.html?fast=1` | Ускоренный цикл 3D-карусели (`6с / 4с`) для быстрой проверки |
-| `?test=1` / `?demo=1` | `ets2-desktop.html?test=1&demo=1` | Тестовая телеметрия и демонстрационные голоса `!0–!5` без запущенной игры |
+| `?demo=1` / `?test=1` | `ets2-desktop.html?demo=1&fast=1` | Многострочные демо-сообщения чата (смайлы, бейджи), голоса `!0–!5` и тестовая телеметрия |
 | `?lang=ru` / `?lang=en` | `ets2-desktop.html?lang=ru` | Принудительный выбор языка интерфейса оверлея |
 | `?units=kmh` / `?units=mph` | `ets2-desktop.html?units=mph` | Принудительный выбор единиц скорости (`km/h` или `mph`) |
 
@@ -184,9 +170,24 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 
 ## Частые вопросы (Troubleshooting)
 
-- **Не работает параметр `?cam=16x9` или `?theme=ice` в OBS:** проверьте, что в свойствах источника «Браузер» **снята галочка «Локальный файл»** и адрес начинается с `file:///`.
+- **Не работает параметр `?cam=16x9` или `?view=poll` в OBS:** проверьте, что в свойствах источника «Браузер» **снята галочка «Локальный файл»** и адрес начинается с `file:///`.
 - **Нет данных телеметрии в оверлее:** убедитесь, что запущен **`Overlay Bridge`**, а файл `overlayobs_foozzee_telemetry.dll` присутствует в папке `bin\win_x64\plugins` внутри директории ETS2 / ATS.
 - **При обновлении сотрутся ли мои токены Twitch и DonationAlerts?** Нет — **`Overlay Update`** и `Uninstall.exe` (при снятой галочке удаления конфигурации) сохраняют ваш локальный `config.js`.
+
+---
+
+## Вдохновение и совместимость (Attribution)
+
+<div align="center">
+  <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer">
+    <img src="./assets/img/rTruckSim.png" alt="rTruckSim" width="260" />
+  </a>
+</div>
+
+<p><strong>ETS2 / ATS Stream Overlay Cockpit</strong> — автономный проект, на создание которого автора вдохновил <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer"><strong>rTruckSim</strong></a>. Захотелось реализовать собственный независимый 60 FPS HUD для стримов с матовым 3D-чатом, алертом разлёта и нативными десктопными утилитами.</p>
+
+- **Атрибуция телеметрии:** Формат телеметрических данных основан на rTruckSim (https://rtrucksim.fr/).
+- **Совместимость плагинов:** `overlayobs_foozzee_telemetry.dll` работает в изолированном сегменте Shared Memory и полностью совместим без конфликта с `rtrucksim_telemetry.dll`.
 
 ---
 

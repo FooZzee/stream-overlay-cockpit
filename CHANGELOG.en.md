@@ -1,7 +1,17 @@
 # Version History — ETS2 / ATS Stream Overlay Cockpit
 
-> **ETS2 / ATS Stream Overlay Cockpit v0.0.4**  
+> **ETS2 / ATS Stream Overlay Cockpit v0.0.5**  
 > Official release log and engineering history for the standalone cockpit telemetry HUD stream overlay for Euro Truck Simulator 2 and American Truck Simulator.
+
+## [0.0.5] - 2026-11-29
+
+### Fixes, Code Audit & Clean Packaging
+
+* **3D Chat Carousel `300×450 px` (`ets2-chat-3d.css`, `ets2-chat-carousel.js`, `ets2-chat.js`):** Fixed single-line / bottom-anchored collapse by locking `.cockpit-chat-dock` to `position: fixed; width: 300px; height: 450px; right: 5px; top: 50%; transform: translateY(-50%)` with `perspective: 1000px`, `flex: 0 0 auto` multi-line message pills, `pagehide` timer cleanup, `5m -> 1m -> 5m -> 1m` rotation, and rich `?demo=1` chat/poll seeding.
+* **WPF Configurator `.Password` Fix & Nested Section Safety (`scripts/configurator.ps1`):** Eliminated `The property 'Password' cannot be found on this object` on the "Show / Показать" button via `$sender.Tag` context and explicit control type checks; upgraded `config.js` read/write helpers to balanced-brace section bounds with `$`-safe replacement.
+* **Codebase Audit & `v0.0.5` Synchronization:** Aligned version constants in `ets2-telemetry.js`, `ets2-updater.js`, `ets2-config.js` (added missing `displayUnit: 'auto'` default), `ets2-desktop.html`, `config.example.js`, `installer.ps1`, `updater.ps1`, and `InstallerApp.cs`.
+* **Runtime-Only `.zip` and `.exe` (`scripts/build-release.ps1`):** Excluded GitHub banners, `rTruckSim.png`, `assets/previews/`, `README*.md`, and release build scripts from portable `.zip` and Setup `.exe` packages while preserving the full showcase inside `_dist_github\`.
+* **Documentation & Banners:** Updated `README.md`, `README.ru.md`, and `README.en.md` with localized `Stream_Overlay_Cockpit_RU.jpg` / `Stream_Overlay_Cockpit_EN.jpg` top banners, deep module/OBS documentation, and the clickable `rTruckSim` attribution block.
 
 ## [0.0.4] - 2026-11-27
 

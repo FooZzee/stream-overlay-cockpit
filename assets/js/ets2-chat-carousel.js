@@ -305,6 +305,7 @@
 
     let activeFace = 'chat';
     let hideTimer = null;
+    let cycleTimer = null;
 
     function setBackContent(mode) {
       pollView.root.style.display = mode === 'poll' ? 'flex' : 'none';
@@ -336,6 +337,9 @@
       } else {
         frontFace.classList.remove('is-hidden-face');
         flipCard.classList.remove('is-flipped');
+        if (app.chat && typeof app.chat.prune === 'function') {
+          requestAnimationFrame(() => app.chat.prune());
+        }
         if (immediate) {
           backFace.classList.add('is-hidden-face');
         } else {
@@ -350,6 +354,27 @@
       [['viewer_1', '!5'], ['viewer_2', '!5'], ['viewer_3', '!4'], ['viewer_4', '!0']].forEach(([u, t]) => {
         processPollVote(u, t);
       });
+
+      const isExplicitDemo = params.get('demo') === '1';
+      if (isExplicitDemo && app.chat && typeof app.chat.push === 'function') {
+        const viewport = doc.getElementById('chat-viewport');
+        if (!viewport || viewport.children.length === 0) {
+          const demoSamples = isEnLang()
+            ? [
+                { platform: 'twitch', role: 'DRIVER', badges: 'broadcaster/1', username: 'FooZzee', color: '#f59e0b', text: 'Welcome aboard! Tonight we haul 24 tons from Hamburg to Milan 🚛💨' },
+                { platform: 'twitch', role: 'MOD', badges: 'moderator/1', username: 'Alex_Trucker', color: '#38bdf8', text: '60 FPS cockpit looks super clean in OBS, zero blur and smooth gauges 👍' },
+                { platform: 'twitch', role: 'VIP', badges: 'vip/1', username: 'HighwayKing', color: '#f472b6', text: 'Checking multi-line wrap inside the 300x450 matte 3D chat card on the right!' },
+                { platform: 'twitch', role: 'SUB', badges: 'subscriber/1', username: 'NordicHaul', color: '#22c55e', text: 'Drop !0–!5 when the poll card flips around 🔥 Have a safe convoy everyone!' }
+              ]
+            : [
+                { platform: 'twitch', role: 'DRIVER', badges: 'broadcaster/1', username: 'FooZzee', color: '#f59e0b', text: 'Добро пожаловать в рейс! Сегодня везём 24 тонны из Гамбурга в Милан 🚛💨' },
+                { platform: 'twitch', role: 'MOD', badges: 'moderator/1', username: 'Alex_Trucker', color: '#38bdf8', text: 'Приборка на 60 FPS в OBS выглядит чётко, без мыла и просадок 👍' },
+                { platform: 'twitch', role: 'VIP', badges: 'vip/1', username: 'DimaVolga', color: '#f472b6', text: 'Проверяем перенос длинного сообщения в несколько строк в 3D-блоке 300×450 справа!' },
+                { platform: 'twitch', role: 'SUB', badges: 'subscriber/1', username: 'Ksenia_Road', color: '#22c55e', text: 'Пишите !0–!5 в чат, когда перевернётся карточка оценки игры 🔥 Всем ровной дороги!' }
+              ];
+          demoSamples.forEach((msg) => app.chat.push(msg));
+        }
+      }
     }
 
     const pollEnabled = chatCfg.pollEnabled !== false;
@@ -378,10 +403,15 @@
         const current = sequence[stepIdx];
         showView(current.view, false);
         stepIdx = (stepIdx + 1) % sequence.length;
-        setTimeout(advanceCycle, current.duration);
+        cycleTimer = setTimeout(advanceCycle, current.duration);
       };
-      setTimeout(advanceCycle, sequence[0].duration);
+      cycleTimer = setTimeout(advanceCycle, sequence[0].duration);
     }
+
+    global.addEventListener('pagehide', () => {
+      if (hideTimer) { clearTimeout(hideTimer); hideTimer = null; }
+      if (cycleTimer) { clearTimeout(cycleTimer); cycleTimer = null; }
+    });
 
     return {
       processPollVote,

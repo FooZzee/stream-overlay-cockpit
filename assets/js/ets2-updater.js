@@ -13,7 +13,7 @@
   'use strict';
 
   // 1. ТЕКУЩАЯ ВЕРСИЯ ОВЕРЛЕЯ И РЕПОЗИТОРИЙ
-  const CURRENT_VERSION = 'v0.0.2';
+  const CURRENT_VERSION = 'v0.0.5';
   const GITHUB_REPO = 'FooZzee/stream-overlay-cockpit';
   const API_URL = `https://api.github.com/repos/${GITHUB_REPO}/releases/latest`;
   const STORAGE_KEY_DISMISSED = 'ets2_overlay_dismissed_update';
@@ -391,7 +391,7 @@
           `- Stream-safe DonationAlerts configuration in graphical installer Install-Overlay.bat.`;
 
       setTimeout(() => {
-        showPipBoyModal('v0.0.3', sampleNotes, `https://github.com/${GITHUB_REPO}/releases/latest`);
+        showPipBoyModal('v0.0.6', sampleNotes, `https://github.com/${GITHUB_REPO}/releases/latest`);
       }, 800);
       return;
     }

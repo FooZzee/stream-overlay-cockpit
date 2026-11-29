@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-  WPF Configurator for ETS2 / ATS Stream Overlay Cockpit v0.0.4.
+  WPF Configurator for ETS2 / ATS Stream Overlay Cockpit v0.0.5.
   Copyright (c) 2026 FooZzee. All Rights Reserved. Licensed under Proprietary Freeware License.
 #>
 [CmdletBinding()]
@@ -52,10 +52,44 @@ function Get-ConfigContent {
     return ''
 }
 
+function Find-SectionSpan {
+    param([string]$Text, [string]$SectionRegex)
+    $m = [regex]::Match($Text, $SectionRegex)
+    if (-not $m.Success) { return $null }
+    $openBraceIdx = $Text.IndexOf('{', $m.Index)
+    if ($openBraceIdx -lt 0) { return $null }
+    $depth = 0
+    $inSingle = $false
+    $inDouble = $false
+    for ($i = $openBraceIdx; $i -lt $Text.Length; $i++) {
+        $ch = $Text[$i]
+        $prev = if ($i -gt 0) { $Text[$i - 1] } else { [char]0 }
+        if ($ch -eq "'" -and -not $inDouble -and $prev -ne '\') { $inSingle = -not $inSingle; continue }
+        if ($ch -eq '"' -and -not $inSingle -and $prev -ne '\') { $inDouble = -not $inDouble; continue }
+        if ($inSingle -or $inDouble) { continue }
+        if ($ch -eq '{') { $depth++ }
+        elseif ($ch -eq '}') {
+            $depth--
+            if ($depth -eq 0) {
+                return @{ Start = $openBraceIdx; End = $i; HeaderEnd = $openBraceIdx + 1 }
+            }
+        }
+    }
+    return $null
+}
+
+function Escape-JsSingleQuoted {
+    param([string]$Value)
+    if ($null -eq $Value) { return '' }
+    return $Value.Trim().Replace('\', '\\').Replace("'", "\'")
+}
+
 function Get-ScopedProp {
     param([string]$Text, [string]$SectionRegex, [string]$PropName, [string]$DefaultVal = '')
-    $pattern = "$SectionRegex[^}]*?\b$PropName\s*:\s*(?:'([^']*)'|`"([^`"]*)`"|(\[[^\]]*\])|([^\r\n,}]+))"
-    if ($Text -match $pattern) {
+    $span = Find-SectionSpan -Text $Text -SectionRegex $SectionRegex
+    $scopeText = if ($span) { $Text.Substring($span.Start, $span.End - $span.Start + 1) } else { $Text }
+    $pattern = "(?m)\b$PropName\s*:\s*(?:'([^']*)'|`"([^`"]*)`"|(\[[^\]]*\])|([^\r\n,}]+))"
+    if ($scopeText -match $pattern) {
         if ($null -ne $Matches[1]) { return $Matches[1] }
         if ($null -ne $Matches[2]) { return $Matches[2] }
         if ($null -ne $Matches[3]) { return $Matches[3] }
@@ -89,29 +123,46 @@ function Set-ScopedProp {
         [string]$PropName,
         [string]$NewValue
     )
-    $pattern = "($SectionRegex[^}]*?\b$PropName\s*:\s*)(?:'[^']*'|`"[^`"]*`"|\[[^\]]*\]|[^,\r\n}]+)(,?[^\r\n}]*)"
-    if ($Text -match $pattern) {
-        return [regex]::Replace($Text, $pattern, "`${1}$NewValue`${2}")
+    $span = Find-SectionSpan -Text $Text -SectionRegex $SectionRegex
+    if (-not $span) { return $Text }
+    $sectionSlice = $Text.Substring($span.Start, $span.End - $span.Start + 1)
+    $pattern = "(?m)(\b$PropName\s*:\s*)(?:'[^']*'|`"[^`"]*`"|\[[^\]]*\]|[^,\r\n}]+)(,?[^\r\n}]*)"
+    $rx = [regex]$pattern
+    $m = $rx.Match($sectionSlice)
+    if ($m.Success) {
+        $updatedSlice = $rx.Replace($sectionSlice, [System.Text.RegularExpressions.MatchEvaluator]{
+            param($match)
+            return $match.Groups[1].Value + $NewValue + $match.Groups[2].Value
+        }, 1)
+        return $Text.Substring(0, $span.Start) + $updatedSlice + $Text.Substring($span.End + 1)
     }
-    $insertPattern = "($SectionRegex)(\r?\n)([ \t]*)"
-    if ($Text -match $insertPattern) {
-        return [regex]::Replace($Text, $insertPattern, "`${1}`${2}`${3}${PropName}: $NewValue,`${2}`${3}", 1)
+    $insertPattern = '(\{\r?\n)([ \t]*)'
+    $insMatch = [regex]::Match($sectionSlice, $insertPattern)
+    if ($insMatch.Success) {
+        $indent = $insMatch.Groups[2].Value
+        $updatedSlice = $sectionSlice.Substring(0, $insMatch.Index + $insMatch.Groups[1].Length) +
+            "${indent}${PropName}: $NewValue,`r`n" +
+            $sectionSlice.Substring($insMatch.Index + $insMatch.Groups[1].Length)
+        return $Text.Substring(0, $span.Start) + $updatedSlice + $Text.Substring($span.End + 1)
     }
-    $inlineInsertPattern = "($SectionRegex)(\s*)"
-    if ($Text -match $inlineInsertPattern) {
-        return [regex]::Replace($Text, $inlineInsertPattern, "`${1} ${PropName}: $NewValue, ", 1)
-    }
-    return $Text
+    return $Text.Substring(0, $span.Start + 1) + " ${PropName}: $NewValue, " + $Text.Substring($span.Start + 1)
 }
 
 function Set-TopProp {
     param([string]$Text, [string]$PropName, [string]$NewValue)
     $pattern = "(?m)^(\s*$PropName\s*:\s*)(?:'[^']*'|`"[^`"]*`"|\[[^\]]*\]|[^,\r\n}]+)(,?[^\r\n}]*)"
-    if ($Text -match $pattern) {
-        return [regex]::Replace($Text, $pattern, "`${1}$NewValue`${2}")
+    $rx = [regex]$pattern
+    if ($rx.IsMatch($Text)) {
+        return $rx.Replace($Text, [System.Text.RegularExpressions.MatchEvaluator]{
+            param($match)
+            return $match.Groups[1].Value + $NewValue + $match.Groups[2].Value
+        }, 1)
     }
     if ($Text -match '(?m)(window\.OVERLAY_CONFIG\s*=\s*\{)') {
-        return [regex]::Replace($Text, '(?m)(window\.OVERLAY_CONFIG\s*=\s*\{)', "`$1`r`n  ${PropName}: $NewValue,")
+        return ([regex]'(?m)(window\.OVERLAY_CONFIG\s*=\s*\{)').Replace($Text, [System.Text.RegularExpressions.MatchEvaluator]{
+            param($match)
+            return $match.Groups[1].Value + "`r`n  ${PropName}: $NewValue,"
+        }, 1)
     }
     return $Text
 }
@@ -167,7 +218,7 @@ function Set-ConfiguratorDesktopShortcut {
 $xaml = @"
 <Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ETS2 / ATS Stream Overlay Cockpit — Конфигуратор v0.0.4"
+        Title="ETS2 / ATS Stream Overlay Cockpit — Конфигуратор v0.0.5"
         Width="880" Height="680"
         MinWidth="820" MinHeight="620"
         WindowStartupLocation="CenterScreen"
@@ -333,7 +384,7 @@ $xaml = @"
                     <TextBlock Text="ETS2 / ATS STREAM OVERLAY COCKPIT" FontSize="16" FontWeight="Bold" Foreground="#F8FAFC"/>
                     <TextBlock Text="Конфигуратор Twitch, DonationAlerts, 3D-чата и команд • Copyright (c) 2026 FooZzee" FontSize="11" Foreground="#94A3B8"/>
                 </StackPanel>
-                <TextBlock Text="v0.0.4" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" Foreground="#00E5FF"/>
+                <TextBlock Text="v0.0.5" HorizontalAlignment="Right" VerticalAlignment="Center" FontSize="12" FontWeight="Bold" Foreground="#00E5FF"/>
             </Grid>
         </Border>
 
@@ -796,19 +847,38 @@ $txtUserCooldown.Text = Get-ScopedProp $rawConfig 'chatCommands\s*:\s*\{' 'perUs
 $desktopLnk = Join-Path ([Environment]::GetFolderPath([Environment+SpecialFolder]::DesktopDirectory)) $ShortcutName
 $chkDesktopShortcut.IsChecked = (Test-Path -LiteralPath $desktopLnk)
 
-# 6. Кнопки показа секретов
-function Wire-SecretToggle($pwdBox, $txtBox, $btn) {
+# 6. Кнопки показа секретов (надёжная привязка без потери замыкания и ошибки .Password на $null)
+function Invoke-SecretToggle {
+    param(
+        [object]$PwdBox,
+        [object]$TxtBox,
+        [object]$Btn
+    )
+    if (-not ($PwdBox -is [System.Windows.Controls.PasswordBox]) -or -not ($TxtBox -is [System.Windows.Controls.TextBox])) {
+        return
+    }
+    if ($PwdBox.Visibility -eq [System.Windows.Visibility]::Visible) {
+        $TxtBox.Text = [string]$PwdBox.Password
+        $PwdBox.Visibility = [System.Windows.Visibility]::Collapsed
+        $TxtBox.Visibility = [System.Windows.Visibility]::Visible
+        if ($Btn -is [System.Windows.Controls.Button]) { $Btn.Content = 'Скрыть' }
+    } else {
+        $PwdBox.Password = [string]$TxtBox.Text
+        $TxtBox.Visibility = [System.Windows.Visibility]::Collapsed
+        $PwdBox.Visibility = [System.Windows.Visibility]::Visible
+        if ($Btn -is [System.Windows.Controls.Button]) { $Btn.Content = 'Показать' }
+    }
+}
+
+function Wire-SecretToggle {
+    param($pwdBox, $txtBox, $btn)
+    if (-not $pwdBox -or -not $txtBox -or -not $btn) { return }
+    $btn.Tag = @{ PwdBox = $pwdBox; TxtBox = $txtBox }
     $btn.Add_Click({
-        if ($pwdBox.Visibility -eq [System.Windows.Visibility]::Visible) {
-            $txtBox.Text = $pwdBox.Password
-            $pwdBox.Visibility = [System.Windows.Visibility]::Collapsed
-            $txtBox.Visibility = [System.Windows.Visibility]::Visible
-            $btn.Content = 'Скрыть'
-        } else {
-            $pwdBox.Password = $txtBox.Text
-            $txtBox.Visibility = [System.Windows.Visibility]::Collapsed
-            $pwdBox.Visibility = [System.Windows.Visibility]::Visible
-            $btn.Content = 'Показать'
+        param($sender, $e)
+        $ctx = if ($sender) { $sender.Tag } else { $null }
+        if ($ctx) {
+            Invoke-SecretToggle -PwdBox $ctx.PwdBox -TxtBox $ctx.TxtBox -Btn $sender
         }
     })
 }
@@ -823,51 +893,60 @@ $btnSave.Add_Click({
         $content = Get-ConfigContent
         if (-not $content) { throw 'Не найден config.js или config.example.js' }
 
-        if ($txtTwitchToken.Visibility -eq [System.Windows.Visibility]::Visible) { $pwdTwitchToken.Password = $txtTwitchToken.Text }
-        if ($txtDaToken.Visibility -eq [System.Windows.Visibility]::Visible) { $pwdDaToken.Password = $txtDaToken.Text }
+        $twitchTokenVal = if ($txtTwitchToken.Visibility -eq [System.Windows.Visibility]::Visible) { [string]$txtTwitchToken.Text } else { [string]$pwdTwitchToken.Password }
+        $daTokenVal = if ($txtDaToken.Visibility -eq [System.Windows.Visibility]::Visible) { [string]$txtDaToken.Text } else { [string]$pwdDaToken.Password }
+        $pwdTwitchToken.Password = $twitchTokenVal
+        $txtTwitchToken.Text = $twitchTokenVal
+        $pwdDaToken.Password = $daTokenVal
+        $txtDaToken.Text = $daTokenVal
 
         $selectedAspect = if ($rbCam16x9.IsChecked) { '16:9' } else { '4:3' }
+        $content = Set-TopProp $content 'version' "'v0.0.5'"
         $content = Set-TopProp $content 'lang' "'$(Get-ComboSelectedTag $cmbLang 'ru')'"
         $content = Set-TopProp $content 'webcamAspect' "'$selectedAspect'"
         $content = Set-ScopedProp $content 'webcam\s*:\s*\{' 'aspect' "'$selectedAspect'"
         $content = Set-ScopedProp $content 'theme\s*:\s*\{' 'cockpitPreset' "'$(Get-ComboSelectedTag $cmbCockpitPreset 'amber')'"
 
         $content = Set-ScopedProp $content 'twitch\s*:\s*\{' 'enabled' $(if ($chkTwitchEnabled.IsChecked) { 'true' } else { 'false' })
-        $content = Set-ScopedProp $content 'twitch\s*:\s*\{' 'channelName' "'$($txtTwitchChannel.Text.Trim().Replace("'", "\'"))'"
-        $content = Set-ScopedProp $content 'twitch\s*:\s*\{' 'oauthToken' "'$($pwdTwitchToken.Password.Trim().Replace("'", "\'"))'"
-        $content = Set-ScopedProp $content 'twitch\s*:\s*\{' 'clientId' "'$($txtTwitchClientId.Text.Trim().Replace("'", "\'"))'"
+        $content = Set-ScopedProp $content 'twitch\s*:\s*\{' 'channelName' "'$(Escape-JsSingleQuoted $txtTwitchChannel.Text)'"
+        $content = Set-ScopedProp $content 'twitch\s*:\s*\{' 'oauthToken' "'$(Escape-JsSingleQuoted $twitchTokenVal)'"
+        $content = Set-ScopedProp $content 'twitch\s*:\s*\{' 'clientId' "'$(Escape-JsSingleQuoted $txtTwitchClientId.Text)'"
 
         $content = Set-ScopedProp $content 'donationAlerts\s*:\s*\{' 'enabled' $(if ($chkDaEnabled.IsChecked) { 'true' } else { 'false' })
-        $content = Set-ScopedProp $content 'donationAlerts\s*:\s*\{' 'socketToken' "'$($pwdDaToken.Password.Trim().Replace("'", "\'"))'"
-        $content = Set-ScopedProp $content 'alerts\s*:\s*\{' 'minDonateAmount' "$($txtMinDonate.Text.Trim())"
-        $content = Set-ScopedProp $content 'alerts\s*:\s*\{' 'volume' "$($txtAlertsVol.Text.Trim())"
+        $content = Set-ScopedProp $content 'donationAlerts\s*:\s*\{' 'socketToken' "'$(Escape-JsSingleQuoted $daTokenVal)'"
+        $minDonateNum = 50; [void][double]::TryParse($txtMinDonate.Text.Trim().Replace(',', '.'), [System.Globalization.NumberStyles]::Any, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$minDonateNum)
+        $volNum = 0.65; [void][double]::TryParse($txtAlertsVol.Text.Trim().Replace(',', '.'), [System.Globalization.NumberStyles]::Any, [System.Globalization.CultureInfo]::InvariantCulture, [ref]$volNum)
+        $volNum = [Math]::Max(0.0, [Math]::Min(1.0, $volNum))
+        $content = Set-ScopedProp $content 'alerts\s*:\s*\{' 'minDonateAmount' ([string]$minDonateNum)
+        $content = Set-ScopedProp $content 'alerts\s*:\s*\{' 'volume' ($volNum.ToString([System.Globalization.CultureInfo]::InvariantCulture))
         $content = Set-ScopedProp $content 'alerts\s*:\s*\{' 'ttsEnabled' $(if ($chkAlertsTts.IsChecked) { 'true' } else { 'false' })
 
-        $safeGameTitle = $txtChatGameTitle.Text.Trim().Replace("'", "\'")
+        $safeGameTitle = Escape-JsSingleQuoted $txtChatGameTitle.Text
         if (-not $safeGameTitle) { $safeGameTitle = 'auto' }
         $chatSec = 300; [void][int]::TryParse($txtCarouselChatSec.Text.Trim(), [ref]$chatSec); if ($chatSec -lt 5) { $chatSec = 300 }
         $cardSec = 60; [void][int]::TryParse($txtCarouselCardSec.Text.Trim(), [ref]$cardSec); if ($cardSec -lt 5) { $cardSec = 60 }
+        $maxMsg = 30; [void][int]::TryParse($txtChatMax.Text.Trim(), [ref]$maxMsg); if ($maxMsg -lt 5) { $maxMsg = 30 }
 
         $content = Set-ScopedProp $content 'chat\s*:\s*\{' 'enabled' $(if ($chkChatEnabled.IsChecked) { 'true' } else { 'false' })
         $content = Set-ScopedProp $content 'chat\s*:\s*\{' 'pollEnabled' $(if ($chkChatPollEnabled.IsChecked) { 'true' } else { 'false' })
         $content = Set-ScopedProp $content 'chat\s*:\s*\{' 'gameTitle' "'$safeGameTitle'"
         $content = Set-ScopedProp $content 'chat\s*:\s*\{' 'carouselChatSec' "$chatSec"
         $content = Set-ScopedProp $content 'chat\s*:\s*\{' 'carouselCardSec' "$cardSec"
-        $content = Set-ScopedProp $content 'chat\s*:\s*\{' 'maxMessages' "$($txtChatMax.Text.Trim())"
+        $content = Set-ScopedProp $content 'chat\s*:\s*\{' 'maxMessages' "$maxMsg"
         $content = Set-ScopedProp $content 'chat\s*:\s*\{' 'hideCommands' $(if ($chkChatHideCommands.IsChecked) { 'true' } else { 'false' })
 
         $botList = @()
         foreach ($b in ($txtChatIgnored.Text -split ',')) {
-            $t = $b.Trim().Replace("'", "\'")
+            $t = Escape-JsSingleQuoted $b
             if ($t) { $botList += "'$t'" }
         }
         if ($botList.Count -gt 0) {
             $content = Set-ScopedProp $content 'chat\s*:\s*\{' 'ignoredUsers' "[ $($botList -join ', ') ]"
         }
 
-        $content = Set-ScopedProp $content 'socials\s*:\s*\{' 'telegram' "'$($txtSocialTg.Text.Trim().Replace("'", "\'"))'"
-        $content = Set-ScopedProp $content 'socials\s*:\s*\{' 'vk' "'$($txtSocialVk.Text.Trim().Replace("'", "\'"))'"
-        $content = Set-ScopedProp $content 'socials\s*:\s*\{' 'youtube' "'$($txtSocialYt.Text.Trim().Replace("'", "\'"))'"
+        $content = Set-ScopedProp $content 'socials\s*:\s*\{' 'telegram' "'$(Escape-JsSingleQuoted $txtSocialTg.Text)'"
+        $content = Set-ScopedProp $content 'socials\s*:\s*\{' 'vk' "'$(Escape-JsSingleQuoted $txtSocialVk.Text)'"
+        $content = Set-ScopedProp $content 'socials\s*:\s*\{' 'youtube' "'$(Escape-JsSingleQuoted $txtSocialYt.Text)'"
 
         $content = Ensure-CommandsSubSection $content
         $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'enabled' $(if ($chkCommandsEnabled.IsChecked) { 'true' } else { 'false' })
@@ -879,12 +958,17 @@ $btnSave.Add_Click({
         $content = Set-ScopedProp $content '\bcommands\s*:\s*\{' 'driver' $(if ($chkCmdDriver.IsChecked) { 'true' } else { 'false' })
         $content = Set-ScopedProp $content '\bcommands\s*:\s*\{' 'bet' $(if ($chkCmdBet.IsChecked) { 'true' } else { 'false' })
 
+        $infoCd = 30; [void][int]::TryParse($txtInfoCooldown.Text.Trim(), [ref]$infoCd); if ($infoCd -lt 0) { $infoCd = 30 }
+        $cbCd = 45; [void][int]::TryParse($txtCbCooldown.Text.Trim(), [ref]$cbCd); if ($cbCd -lt 0) { $cbCd = 45 }
+        $honkCd = 60; [void][int]::TryParse($txtHonkCooldown.Text.Trim(), [ref]$honkCd); if ($honkCd -lt 0) { $honkCd = 60 }
+        $userCd = 120; [void][int]::TryParse($txtUserCooldown.Text.Trim(), [ref]$userCd); if ($userCd -lt 0) { $userCd = 120 }
+
         $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'cbRadioMinRole' "'$(Get-ComboSelectedTag $cmbCbRole 'follower')'"
         $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'honkMinRole' "'$(Get-ComboSelectedTag $cmbHonkRole 'vip')'"
-        $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'infoCooldownSec' "$($txtInfoCooldown.Text.Trim())"
-        $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'cbCooldownSec' "$($txtCbCooldown.Text.Trim())"
-        $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'honkCooldownSec' "$($txtHonkCooldown.Text.Trim())"
-        $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'perUserCooldownSec' "$($txtUserCooldown.Text.Trim())"
+        $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'infoCooldownSec' "$infoCd"
+        $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'cbCooldownSec' "$cbCd"
+        $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'honkCooldownSec' "$honkCd"
+        $content = Set-ScopedProp $content 'chatCommands\s*:\s*\{' 'perUserCooldownSec' "$userCd"
 
         [System.IO.File]::WriteAllText($ConfigPath, $content, (New-Object System.Text.UTF8Encoding($false)))
         [void](Set-ConfiguratorDesktopShortcut -Create ([bool]$chkDesktopShortcut.IsChecked))

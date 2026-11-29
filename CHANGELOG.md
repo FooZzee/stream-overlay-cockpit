@@ -1,11 +1,20 @@
 # Version History (Changelog) — ETS2 / ATS Stream Overlay Cockpit
 
-> **ETS2 / ATS Stream Overlay Cockpit v0.0.4**  
+> **ETS2 / ATS Stream Overlay Cockpit v0.0.5**  
 > Dual-language release documentation (English / Русский).
 
 ---
 
 ## [EN] English Release Notes
+
+### [0.0.5] - 2026-11-29
+
+#### Fixed & Changed
+* **3D Chat Carousel Geometry & Multi-Line Wrapping (`ets2-chat-3d.css`, `ets2-chat-carousel.js`, `ets2-chat.js`):** Fixed chat collapsing to bottom-right / single line by enforcing `position: fixed; width: 300px; height: 450px; right: 5px; top: 50%; transform: translateY(-50%)` with `perspective: 1000px`, `flex: 0 0 auto` multi-line message pills, `pagehide` timer cleanup, and rich multi-line `?demo=1` chat/poll seeding (`5m Chat -> 1m Poll -> 5m Chat -> 1m Socials`).
+* **WPF Configurator `.Password` Toggle & Config Round-Trip (`scripts/configurator.ps1`):** Eliminated `The property 'Password' cannot be found on this object` on the "Show / Показать" button via `$sender.Tag` binding and `[PasswordBox]`/`[TextBox]` type checks; replaced `[^}]*?` section matching with balanced-brace spans and `$`-safe regex replacement.
+* **Project Audit & Unified `v0.0.5` Versioning:** Updated stale version constants in `ets2-telemetry.js`, `ets2-updater.js`, `ets2-config.js` (added missing `displayUnit: 'auto'` default), `installer.ps1`, `updater.ps1`, `InstallerApp.cs`, `ets2-desktop.html`, and `config.example.js`.
+* **Clean Runtime Packaging (`scripts/build-release.ps1`):** Restricted portable `.zip` and Setup `.exe` contents to runtime overlay files only, excluding GitHub banners, `rTruckSim.png`, `assets/previews/`, `README*.md`, and dev scripts.
+* **Documentation & Banners:** Updated `README.md`, `README.ru.md`, and `README.en.md` with localized `Stream_Overlay_Cockpit_RU.jpg` / `Stream_Overlay_Cockpit_EN.jpg` banners, full module guides, and clickable `rTruckSim.png` attribution (`Telemetry data format based on rTruckSim (https://rtrucksim.fr/)`).
 
 ### [0.0.4] - 2026-11-27
 
@@ -47,6 +56,15 @@ First stable release of the flagship **ETS2 / ATS Stream Overlay Cockpit** serie
 ---
 
 ## [RU] Русское описание релиза
+
+### [0.0.5] - 2026-11-29
+
+#### Исправлено и изменено
+* **Геометрия 3D-карусели чата `300×450 px` (`ets2-chat-3d.css`, `ets2-chat-carousel.js`, `ets2-chat.js`):** устранено схлопывание чата и ошибочная привязка к нижнему краю; заданы точные размеры `width: 300px; height: 450px; right: 5px; top: 50%; transform: translateY(-50%)`, `perspective: 1000px`, перенос длинных сообщений (`flex: 0 0 auto`), очистка таймеров на `pagehide` и многострочное наполнение для `?demo=1`.
+* **Исправление кнопки «Показать» в WPF-конфигураторе (`scripts/configurator.ps1`):** устранено исключение `.Password` (`$null`) путём передачи контролов через `$sender.Tag` с проверкой типов; чтение и запись вложенных секций `config.js` (`chatCommands.commands`) переведены на парсинг по балансу фигурных скобок и безопасную замену с символом `$`.
+* **Аудит проекта и синхронизация `v0.0.5`:** исправлены устаревшие константы версий в `ets2-telemetry.js`, `ets2-updater.js`, `ets2-config.js` (добавлен дефолт `displayUnit: 'auto'`), `installer.ps1`, `updater.ps1`, `InstallerApp.cs`, `ets2-desktop.html` и `config.example.js`.
+* **Очистка релизных сборок (`scripts/build-release.ps1`):** в `.exe` и portable `.zip` теперь включаются только рабочие файлы оверлея (без баннеров GitHub, `rTruckSim.png`, `assets/previews/`, `README*.md` и `build-release.ps1`).
+* **Документация и баннеры:** добавлены `Stream_Overlay_Cockpit_RU.jpg` и `Stream_Overlay_Cockpit_EN.jpg`, расширены руководства по всем модулям и блок благодарности rTruckSim (`Формат телеметрических данных основан на rTruckSim (https://rtrucksim.fr/)`).
 
 ### [0.0.4] - 2026-11-27
 
