@@ -1,10 +1,4 @@
 <div align="center">
-  <img src="./assets/img/Stream_Overlay_Cockpit_RU.jpg" alt="ETS2 / ATS Stream Overlay Cockpit — Превью (RU)" width="600" />
-</div>
-
-<br />
-
-<div align="center">
   <img src="./assets/img/logo.png" alt="Логотип ETS2 / ATS Stream Overlay Cockpit" width="124" />
   <h1>ETS2 / ATS Stream Overlay Cockpit</h1>
   <p><strong>Телеметрический HUD-оверлей для Euro Truck Simulator 2 и American Truck Simulator (60 FPS без blur)</strong></p>
@@ -17,6 +11,12 @@
   [![Лицензия](https://img.shields.io/badge/Лицензия-All_Rights_Reserved-ef4444?style=flat)](./LICENSE)
 
   <br />
+
+<div align="center">
+  <img src="./assets/img/Stream_Overlay_Cockpit_RU.jpg" alt="ETS2 / ATS Stream Overlay Cockpit — Превью (RU)" width="600" />
+</div>
+
+<br />
 
   [![Поддержать проект](https://img.shields.io/badge/Поддержать_проект-FF5E5B?style=for-the-badge&logo=heart&logoColor=white)](https://www.donationalerts.com/r/foozzee)
 
