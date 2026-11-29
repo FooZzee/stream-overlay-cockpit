@@ -521,6 +521,9 @@ $xaml = @"
                                         </StackPanel>
                                     </StackPanel>
                                 </Grid>
+                                <TextBlock x:Name="lblDriverName" Text="Позывной / Имя водителя (!водитель):" Style="{StaticResource FieldLabel}" Margin="0,10,0,4"/>
+                                <TextBox x:Name="txtDriverName"/>
+                                <TextBlock x:Name="hintDriverName" Text="Отображается в шапке камеры и по команде !водитель / !driver. Если пусто — подставляется канал Twitch." Style="{StaticResource FieldHint}"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>
@@ -741,6 +744,9 @@ $cmbLang = $window.FindName('cmbLang')
 $cmbCockpitPreset = $window.FindName('cmbCockpitPreset')
 $rbCam4x3 = $window.FindName('rbCam4x3')
 $rbCam16x9 = $window.FindName('rbCam16x9')
+$lblDriverName = $window.FindName('lblDriverName')
+$txtDriverName = $window.FindName('txtDriverName')
+$hintDriverName = $window.FindName('hintDriverName')
 
 $chkChatEnabled = $window.FindName('chkChatEnabled')
 $chkChatPollEnabled = $window.FindName('chkChatPollEnabled')
@@ -808,6 +814,27 @@ Set-ComboSelectedTag $cmbLang (Get-TopProp $rawConfig 'lang' 'ru')
 Set-ComboSelectedTag $cmbCockpitPreset (Get-ScopedProp $rawConfig 'theme\s*:\s*\{' 'cockpitPreset' 'amber')
 $camAspect = Get-TopProp $rawConfig 'webcamAspect' '4:3'
 if ($camAspect -eq '16:9') { $rbCam16x9.IsChecked = $true } else { $rbCam4x3.IsChecked = $true }
+
+$loadedDriver = Get-ScopedProp $rawConfig 'ets2\s*:\s*\{' 'driverName' ''
+if ([string]::IsNullOrWhiteSpace($loadedDriver) -or $loadedDriver -eq 'YOUR_DRIVER_TAG' -or $loadedDriver -match '^YOUR_') {
+    $twInit = $txtTwitchChannel.Text.Trim()
+    $txtDriverName.Text = if (-not [string]::IsNullOrWhiteSpace($twInit) -and $twInit -notmatch '^YOUR_') { $twInit } else { '' }
+} else {
+    $txtDriverName.Text = $loadedDriver
+}
+
+function Update-DriverFieldLocalization {
+    $selLang = Get-ComboSelectedTag $cmbLang 'ru'
+    if ($selLang -eq 'en') {
+        if ($lblDriverName) { $lblDriverName.Text = 'Driver Tag / Name (!driver):' }
+        if ($hintDriverName) { $hintDriverName.Text = 'Shown on the webcam header and !driver / !водитель command. Leave empty to fall back to your Twitch channel.' }
+    } else {
+        if ($lblDriverName) { $lblDriverName.Text = 'Позывной / Имя водителя (!водитель):' }
+        if ($hintDriverName) { $hintDriverName.Text = 'Отображается в шапке камеры и по команде !водитель / !driver. Если пусто — подставляется канал Twitch.' }
+    }
+}
+Update-DriverFieldLocalization
+$cmbLang.Add_SelectionChanged({ Update-DriverFieldLocalization })
 
 $chkChatEnabled.IsChecked = ((Get-ScopedProp $rawConfig 'chat\s*:\s*\{' 'enabled' 'true') -ne 'false')
 $chkChatPollEnabled.IsChecked = ((Get-ScopedProp $rawConfig 'chat\s*:\s*\{' 'pollEnabled' 'true') -ne 'false')
@@ -901,11 +928,17 @@ $btnSave.Add_Click({
         $txtDaToken.Text = $daTokenVal
 
         $selectedAspect = if ($rbCam16x9.IsChecked) { '16:9' } else { '4:3' }
+        $driverToSave = Escape-JsSingleQuoted $txtDriverName.Text
+        if ([string]::IsNullOrWhiteSpace($driverToSave) -or $driverToSave -eq 'YOUR_DRIVER_TAG' -or $driverToSave -match '^YOUR_') {
+            $twFallback = Escape-JsSingleQuoted $txtTwitchChannel.Text
+            $driverToSave = if (-not [string]::IsNullOrWhiteSpace($twFallback) -and $twFallback -notmatch '^YOUR_') { $twFallback } else { '' }
+        }
         $content = Set-TopProp $content 'version' "'v0.0.5'"
         $content = Set-TopProp $content 'lang' "'$(Get-ComboSelectedTag $cmbLang 'ru')'"
         $content = Set-TopProp $content 'webcamAspect' "'$selectedAspect'"
         $content = Set-ScopedProp $content 'webcam\s*:\s*\{' 'aspect' "'$selectedAspect'"
         $content = Set-ScopedProp $content 'theme\s*:\s*\{' 'cockpitPreset' "'$(Get-ComboSelectedTag $cmbCockpitPreset 'amber')'"
+        $content = Set-ScopedProp $content 'ets2\s*:\s*\{' 'driverName' "'$driverToSave'"
 
         $content = Set-ScopedProp $content 'twitch\s*:\s*\{' 'enabled' $(if ($chkTwitchEnabled.IsChecked) { 'true' } else { 'false' })
         $content = Set-ScopedProp $content 'twitch\s*:\s*\{' 'channelName' "'$(Escape-JsSingleQuoted $txtTwitchChannel.Text)'"

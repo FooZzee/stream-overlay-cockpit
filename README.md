@@ -132,7 +132,7 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 
 <div align="center">
   <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer">
-    <img src="./assets/img/rTruckSim.png" alt="rTruckSim" />
+    <img src="./assets/img/rTruckSim.png" alt="rTruckSim" width="260" />
   </a>
 </div>
 
@@ -191,7 +191,7 @@ ETS2 / ATS Shared Memory ─▶ overlayobs_foozzee_telemetry.dll ─▶ Local HT
 
 <div align="center">
   <a href="https://rtrucksim.fr/" target="_blank" rel="noopener noreferrer">
-    <img src="./assets/img/rTruckSim.png" alt="rTruckSim" />
+    <img src="./assets/img/rTruckSim.png" alt="rTruckSim" width="260" />
   </a>
 </div>
 

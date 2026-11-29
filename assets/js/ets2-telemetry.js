@@ -5470,7 +5470,10 @@
         valueText: plate ? `[${plate}] ${fuelStr}` : fuelStr
       });
     } else if (cmdType === 'driver') {
-      const driver = config.ets2.driverName || 'FOOZZEE';
+      const rawDriver = config.ets2 && config.ets2.driverName ? String(config.ets2.driverName).trim() : '';
+      const validDriver = rawDriver && !app.isPlaceholder(rawDriver) ? rawDriver : '';
+      const twitchChannel = config.channels ? pickValidChannelName(config.channels.twitch) : '';
+      const driver = validDriver || twitchChannel || 'FOOZZEE';
       enqueueTelemetryEvent({
         type: 'chat_driver',
         title: `${t('driverPrefix')}: ${driver}`,
