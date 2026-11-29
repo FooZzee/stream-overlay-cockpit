@@ -364,13 +364,21 @@
                 { platform: 'twitch', role: 'DRIVER', badges: 'broadcaster/1', username: 'FooZzee', color: '#f59e0b', text: 'Welcome aboard! Tonight we haul 24 tons from Hamburg to Milan 🚛💨' },
                 { platform: 'twitch', role: 'MOD', badges: 'moderator/1', username: 'Alex_Trucker', color: '#38bdf8', text: '60 FPS cockpit looks super clean in OBS, zero blur and smooth gauges 👍' },
                 { platform: 'twitch', role: 'VIP', badges: 'vip/1', username: 'HighwayKing', color: '#f472b6', text: 'Checking multi-line wrap inside the 300x450 matte 3D chat card on the right!' },
-                { platform: 'twitch', role: 'SUB', badges: 'subscriber/1', username: 'NordicHaul', color: '#22c55e', text: 'Drop !0–!5 when the poll card flips around 🔥 Have a safe convoy everyone!' }
+                { platform: 'twitch', role: 'SUB', badges: 'subscriber/1', username: 'NordicHaul', color: '#22c55e', text: 'Drop !0–!5 when the poll card flips around 🔥 Safe convoy!' },
+                { platform: 'twitch', role: '', username: 'ScaniaV8_Pro', color: '#a78bfa', text: 'Cruise set to 85 km/h on A7, fuel economy looking great today.' },
+                { platform: 'twitch', role: 'SUB', badges: 'subscriber/1', username: 'Sarah_Road', color: '#34d399', text: 'Panel gauges and mirrors have full clearance, awesome HUD!' },
+                { platform: 'twitch', role: '', username: 'EuroFreight', color: '#fbbf24', text: '!route check — how many km left until unloading in Italy?' },
+                { platform: 'twitch', role: 'MOD', badges: 'moderator/1', username: 'ConvoyLead', color: '#60a5fa', text: 'Have a smooth haul everyone and keep the rubber side down!' }
               ]
             : [
                 { platform: 'twitch', role: 'DRIVER', badges: 'broadcaster/1', username: 'FooZzee', color: '#f59e0b', text: 'Добро пожаловать в рейс! Сегодня везём 24 тонны из Гамбурга в Милан 🚛💨' },
                 { platform: 'twitch', role: 'MOD', badges: 'moderator/1', username: 'Alex_Trucker', color: '#38bdf8', text: 'Приборка на 60 FPS в OBS выглядит чётко, без мыла и просадок 👍' },
                 { platform: 'twitch', role: 'VIP', badges: 'vip/1', username: 'DimaVolga', color: '#f472b6', text: 'Проверяем перенос длинного сообщения в несколько строк в 3D-блоке 300×450 справа!' },
-                { platform: 'twitch', role: 'SUB', badges: 'subscriber/1', username: 'Ksenia_Road', color: '#22c55e', text: 'Пишите !0–!5 в чат, когда перевернётся карточка оценки игры 🔥 Всем ровной дороги!' }
+                { platform: 'twitch', role: 'SUB', badges: 'subscriber/1', username: 'Ksenia_Road', color: '#22c55e', text: 'Пишите !0–!5 в чат, когда перевернётся карточка оценки игры 🔥' },
+                { platform: 'twitch', role: '', username: 'ScaniaV8_RU', color: '#a78bfa', text: 'Круиз на 85 км/ч по автобану — расход топлива держится отлично.' },
+                { platform: 'twitch', role: 'SUB', badges: 'subscriber/1', username: 'NordicHaul', color: '#34d399', text: 'Зеркала F2 вообще не перекрываются, оверлей сидит как родной!' },
+                { platform: 'twitch', role: '', username: 'Trucker_77', color: '#fbbf24', text: 'Сколько километров ещё осталось до разгрузки на базе?' },
+                { platform: 'twitch', role: 'MOD', badges: 'moderator/1', username: 'ConvoyLead', color: '#60a5fa', text: 'Всем ровной дороги, зелёных светофоров и приятного стрима!' }
               ];
           demoSamples.forEach((msg) => app.chat.push(msg));
         }

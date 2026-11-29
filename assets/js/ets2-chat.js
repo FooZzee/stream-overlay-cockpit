@@ -58,13 +58,34 @@
     return true;
   }
 
+  function getMessagesTotalHeight(viewport) {
+    const kids = viewport.children;
+    if (!kids || kids.length === 0) return 0;
+    const cs = global.getComputedStyle ? global.getComputedStyle(viewport) : null;
+    const gap = cs ? (parseFloat(cs.rowGap || cs.gap) || 6) : 6;
+    const padTop = cs ? (parseFloat(cs.paddingTop) || 0) : 8;
+    const padBottom = cs ? (parseFloat(cs.paddingBottom) || 0) : 8;
+    let total = padTop + padBottom;
+    for (let i = 0; i < kids.length; i += 1) {
+      const h = kids[i].offsetHeight || kids[i].getBoundingClientRect().height || 0;
+      total += h;
+      if (i > 0) total += gap;
+    }
+    return total;
+  }
+
   function pruneMessages(viewport) {
     if (!viewport) return;
     const maxMessages = Math.max(5, Number(config.chat.maxMessages) || 30);
     while (viewport.children.length > maxMessages) {
       if (!removeOldestMessage(viewport)) break;
     }
-    while (viewport.children.length > 1 && viewport.clientHeight > 0 && viewport.scrollHeight > viewport.clientHeight) {
+    const measuredH = viewport.clientHeight;
+    if (measuredH > 0 && measuredH < 100) {
+      return;
+    }
+    const maxH = Math.max(measuredH, 440);
+    while (viewport.children.length > 1 && getMessagesTotalHeight(viewport) > maxH) {
       if (!removeOldestMessage(viewport)) break;
     }
   }
