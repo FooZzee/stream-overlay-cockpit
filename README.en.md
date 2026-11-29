@@ -1,8 +1,3 @@
-<div align="center">
-  <img src="./assets/img/Stream_Overlay_Cockpit_EN.jpg" alt="ETS2 / ATS Stream Overlay Cockpit — Banner (EN)" width="600" />
-</div>
-
-<br />
 
 <div align="center">
   <img src="./assets/img/logo.png" alt="ETS2 / ATS Stream Overlay Cockpit Logo" width="124" />
@@ -19,7 +14,11 @@
   <br />
 
   [![Support Project](https://img.shields.io/badge/Support_Project-FF5E5B?style=for-the-badge&logo=heart&logoColor=white)](https://www.donationalerts.com/r/foozzee)
+<div align="center">
+  <img src="./assets/img/Stream_Overlay_Cockpit_EN.jpg" alt="ETS2 / ATS Stream Overlay Cockpit — Banner (EN)" width="600" />
+</div>
 
+<br />
   <p>
     <a href="./README.md">README.md</a> ·
     <a href="./README.ru.md">Русский (README.ru.md)</a> ·
