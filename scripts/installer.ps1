@@ -2102,7 +2102,7 @@ $btnInstall.Add_Click({
             $sc.TargetPath = Join-Path $instDir 'start-telemetry.bat'
             $sc.WorkingDirectory = $instDir
             $sc.Description = Get-Text 'ShortcutDesc'
-            $bridgeIconPath = Join-Path $instDir 'assets\icons\cockpit-bridge.ico'
+            $bridgeIconPath = Join-Path $instDir 'assets\icons\icon-bridge.ico'
             if (Test-Path -LiteralPath $bridgeIconPath) {
                 $sc.IconLocation = "$bridgeIconPath,0"
             }
@@ -2116,7 +2116,7 @@ $btnInstall.Add_Click({
             $upSc.TargetPath = Join-Path $instDir 'Update-Overlay.bat'
             $upSc.WorkingDirectory = $instDir
             $upSc.Description = Get-Text 'UpdateShortcutDesc'
-            $updaterIconPath = Join-Path $instDir 'assets\icons\cockpit-updater.ico'
+            $updaterIconPath = Join-Path $instDir 'assets\icons\icon-updater.ico'
             if (Test-Path -LiteralPath $updaterIconPath) {
                 $upSc.IconLocation = "$updaterIconPath,0"
             }
@@ -2129,7 +2129,7 @@ $btnInstall.Add_Click({
         $cfgSc.TargetPath = Join-Path $instDir 'Configure-Overlay.bat'
         $cfgSc.WorkingDirectory = $instDir
         $cfgSc.Description = if ($script:CurrentLang -eq 'ru') { 'Настройка оверлея ETS2 / ATS' } else { 'ETS2 / ATS Overlay Configuration' }
-        $configuratorIconPath = Join-Path $instDir 'assets\icons\configurator.ico'
+        $configuratorIconPath = Join-Path $instDir 'assets\icons\icon-configurator.ico'
         if (Test-Path -LiteralPath $configuratorIconPath) {
             $cfgSc.IconLocation = "$configuratorIconPath,0"
         }

@@ -789,7 +789,7 @@ namespace StreamOverlayCockpit.Setup
                     Path.Combine(desk, "Overlay Bridge.lnk"),
                     target,
                     installDir,
-                    Path.Combine(installDir, "assets", "icons", "cockpit-bridge.ico"),
+                    Path.Combine(installDir, "assets", "icons", "icon-bridge.ico"),
                     safeLang == "en" ? "ETS2 / ATS Telemetry Bridge" : "Мост телеметрии ETS2 / ATS");
             }
             if (createConfigShortcut)
@@ -800,7 +800,7 @@ namespace StreamOverlayCockpit.Setup
                     Path.Combine(desk, "Overlay Configurator.lnk"),
                     File.Exists(vbs) ? vbs : bat,
                     installDir,
-                    Path.Combine(installDir, "assets", "icons", "cockpit-configurator.ico"),
+                    Path.Combine(installDir, "assets", "icons", "icon-configurator.ico"),
                     safeLang == "en" ? "ETS2 / ATS Overlay Configurator" : "Конфигуратор оверлея ETS2 / ATS");
             }
             if (createUpdateShortcut)
@@ -809,7 +809,7 @@ namespace StreamOverlayCockpit.Setup
                     Path.Combine(desk, "Overlay Update.lnk"),
                     Path.Combine(installDir, "Update-Overlay.bat"),
                     installDir,
-                    Path.Combine(installDir, "assets", "icons", "cockpit-updater.ico"),
+                    Path.Combine(installDir, "assets", "icons", "icon-updater.ico"),
                     safeLang == "en" ? "ETS2 / ATS Overlay Updater" : "Обновление оверлея ETS2 / ATS");
             }
             NotifyShellIconsChanged();

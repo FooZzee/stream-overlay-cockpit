@@ -31,7 +31,7 @@ $ProjectRoot = if (Test-Path (Join-Path $ScriptDir 'ets2-desktop.html')) {
 
 $ConfigPath = Join-Path $ProjectRoot 'config.js'
 $ExampleConfigPath = Join-Path $ProjectRoot 'config.example.js'
-$IconPath = Join-Path $ProjectRoot 'assets\icons\cockpit-configurator.ico'
+$IconPath = Join-Path $ProjectRoot 'assets\icons\icon-configurator.ico'
 $LauncherVbsPath = Join-Path $ProjectRoot 'Configure-Overlay.vbs'
 $LauncherBatPath = Join-Path $ProjectRoot 'Configure-Overlay.bat'
 $ShortcutName = 'Overlay Configurator.lnk'
@@ -719,6 +719,9 @@ $xaml = @"
 try {
     $reader = New-Object System.Xml.XmlNodeReader ([xml]$xaml)
     $window = [Windows.Markup.XamlReader]::Load($reader)
+    if (Test-Path -LiteralPath $IconPath) {
+        $window.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]::new($IconPath))
+    }
 } catch {
     [System.Windows.MessageBox]::Show("Ошибка загрузки XAML конфигуратора:`n`n$($_.Exception.ToString())", "Ошибка XAML", [System.Windows.MessageBoxButton]::OK, [System.Windows.MessageBoxImage]::Error)
     exit 1

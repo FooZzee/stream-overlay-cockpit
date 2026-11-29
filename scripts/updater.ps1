@@ -312,6 +312,10 @@ $xaml = @"
 try {
     $reader = New-Object System.Xml.XmlNodeReader ([xml]$xaml)
     $win = [System.Windows.Markup.XamlReader]::Load($reader)
+    $updaterIconPath = Join-Path $ProjectRoot 'assets\icons\icon-updater.ico'
+    if (Test-Path -LiteralPath $updaterIconPath) {
+        $win.Icon = [System.Windows.Media.Imaging.BitmapFrame]::Create([Uri]::new($updaterIconPath))
+    }
 } catch {
     Write-Error "WPF XAML Load Failed: $_"
     exit 1
